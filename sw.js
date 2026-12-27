@@ -1,7 +1,7 @@
 // Offline: a página (HTML) vem da rede quando há internet, para cada abertura já trazer a versão nova;
 // sem internet, vem do cache. Ícones, manifesto e fontes vêm do cache primeiro.
 // O nome do cache é gerado pelo build.py a partir de APP_VERSION (app.html).
-const CACHE = 'gaita-1.2.0';
+const CACHE = 'gaita-1.2.1';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-180.png', './icons/icon-maskable-512.png'];
 
 self.addEventListener('install', e => {
@@ -12,10 +12,11 @@ self.addEventListener('install', e => {
   );
 });
 
+// o endereço demma.github.io é dividido com outros apps: só apaga caches deste app
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k.startsWith('gaita-') && k !== CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });

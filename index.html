@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="Gaita">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icons/icon-180.png?v=1.2.0">
+<link rel="apple-touch-icon" href="icons/icon-180.png?v=1.2.1">
 </head>
 <body>
 <title>Gaita de Bolso</title>
@@ -51,6 +51,9 @@
   --blow:#6db6f2; --draw:#ff8d70; --bend:#c39af0; --accent:#f0b23a; --on-accent:#1a1208; --hl:#4a3f1c; --comb:#8a6640;
   color-scheme:dark;
 }
+/* janela mais curta que a tela no iPhone: ver o fim do build.py */
+:root.curta{background:var(--surface)}
+:root.curta .nav{padding-bottom:0}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{height:100%}
@@ -351,9 +354,10 @@ h3{font:700 1.2rem/1.15 var(--font-display);margin:0;text-wrap:balance}
 (function(){
 'use strict';
 /* ---------- versão ---------- */
-var APP_VERSION='1.2.0';
+var APP_VERSION='1.2.1';
 var APP_DATE='07/11/2026';
 var CHANGELOG=[
+  ['1.2.1','iPhone: a barra de abas não fica mais cortada no app instalado. Atualizar este app não apaga mais o modo offline dos outros apps.'],
   ['1.2.0','Jam: bases de blues do YouTube escolhidas para cada um dos 12 tons, tocando dentro do app.'],
   ['1.1.0','Aba Jam: base de blues de 12 compassos gerada no tom da 2ª posição (bateria, baixo e guitarra), 8 choruses sincronizados do acompanhamento ao overblow, busca de bases no YouTube e vídeo favorito por tom.'],
   ['1.0.0','Primeira versão: mapa da gaita em 12 tons, qual gaita usar em cada posição, 12 lições, 8 riffs de blues e 5 músicas com tablatura gerada.']
@@ -1062,17 +1066,18 @@ show(location.hash?location.hash.slice(1):(S.view==='sobre'?'gaita':S.view));
 </script>
 
 <script>
-// iOS, app na tela inicial com barra de status translúcida: a janela informada é mais curta
-// que a tela (falta a barra de status). Estica o contêiner .app até a altura física.
+// iPhone, app na Tela de Início: a janela pode vir mais curta que a tela (falta a altura da barra
+// de status) e o que passa dela não é desenhado. O app fica dentro da janela; como a faixa que
+// sobra embaixo já separa os botões da barra do sistema, a margem inferior é dispensada.
 (function () {
-  var app = document.querySelector('.app');
-  if (!app) return;
+  var root = document.documentElement, probe = document.createElement('i');
+  probe.style.cssText = 'position:fixed;visibility:hidden;width:0;height:0;padding-top:env(safe-area-inset-top,0px)';
+  document.body.appendChild(probe);
   function fit() {
-    var standalone = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
-    var portrait = !window.matchMedia || matchMedia('(orientation: portrait)').matches;
+    var portrait = matchMedia('(orientation: portrait)').matches;
     var sh = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
-    if (standalone && sh > window.innerHeight + 1) { app.style.bottom = 'auto'; app.style.height = sh + 'px'; }
-    else { app.style.bottom = ''; app.style.height = ''; }
+    var short = !!navigator.standalone && sh > window.innerHeight + 1 && parseFloat(getComputedStyle(probe).paddingTop) > 0;
+    root.classList.toggle('curta', short);
   }
   fit();
   window.addEventListener('resize', fit);

@@ -36,17 +36,18 @@ head = f"""<!doctype html>
 """
 tail = """
 <script>
-// iOS, app na tela inicial com barra de status translúcida: a janela informada é mais curta
-// que a tela (falta a barra de status). Estica o contêiner .app até a altura física.
+// iPhone, app na Tela de Início: a janela pode vir mais curta que a tela (falta a altura da barra
+// de status) e o que passa dela não é desenhado. O app fica dentro da janela; como a faixa que
+// sobra embaixo já separa os botões da barra do sistema, a margem inferior é dispensada.
 (function () {
-  var app = document.querySelector('.app');
-  if (!app) return;
+  var root = document.documentElement, probe = document.createElement('i');
+  probe.style.cssText = 'position:fixed;visibility:hidden;width:0;height:0;padding-top:env(safe-area-inset-top,0px)';
+  document.body.appendChild(probe);
   function fit() {
-    var standalone = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
-    var portrait = !window.matchMedia || matchMedia('(orientation: portrait)').matches;
+    var portrait = matchMedia('(orientation: portrait)').matches;
     var sh = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
-    if (standalone && sh > window.innerHeight + 1) { app.style.bottom = 'auto'; app.style.height = sh + 'px'; }
-    else { app.style.bottom = ''; app.style.height = ''; }
+    var short = !!navigator.standalone && sh > window.innerHeight + 1 && parseFloat(getComputedStyle(probe).paddingTop) > 0;
+    root.classList.toggle('curta', short);
   }
   fit();
   window.addEventListener('resize', fit);
