@@ -36,9 +36,11 @@ head = f"""<!doctype html>
 """
 tail = """
 <script>
-// iPhone, app na Tela de Início: a janela pode vir mais curta que a tela (falta a altura da barra
-// de status) e o que passa dela não é desenhado. O app fica dentro da janela; como a faixa que
-// sobra embaixo já separa os botões da barra do sistema, a margem inferior é dispensada.
+// iPhone, app na Tela de Início (defeito do iOS 26, bugs.webkit.org 301994): com a barra de status
+// translúcida, a janela vem mais curta que a tela e o que passa dela não é desenhado. Duas defesas:
+// 1. html com a altura da tela (min-height no app.html): o iOS cresce a janela até o fim.
+//    Confirmado num iPhone de 402x874 em 27/12/2026.
+// 2. se ela continuar curta, o app cabe nela e dispensa a margem inferior (classe .curta).
 (function () {
   var root = document.documentElement, probe = document.createElement('i');
   probe.style.cssText = 'position:fixed;visibility:hidden;width:0;height:0;padding-top:env(safe-area-inset-top,0px)';

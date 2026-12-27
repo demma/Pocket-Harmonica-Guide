@@ -52,6 +52,7 @@
   color-scheme:dark;
 }
 /* janela mais curta que a tela no iPhone: ver o fim do build.py */
+@media (display-mode:standalone){html{min-height:min(100lvh,calc(100% + env(safe-area-inset-top,0px)))}}
 :root.curta{background:var(--surface)}
 :root.curta .nav{padding-bottom:0}
 *{box-sizing:border-box}
@@ -357,7 +358,7 @@ h3{font:700 1.2rem/1.15 var(--font-display);margin:0;text-wrap:balance}
 var APP_VERSION='1.2.1';
 var APP_DATE='07/11/2026';
 var CHANGELOG=[
-  ['1.2.1','iPhone: a barra de abas não fica mais cortada no app instalado. Atualizar este app não apaga mais o modo offline dos outros apps.'],
+  ['1.2.1','iPhone: o app instalado ocupa a tela inteira e a barra de abas não fica mais cortada. Atualizar este app não apaga mais o modo offline dos outros apps.'],
   ['1.2.0','Jam: bases de blues do YouTube escolhidas para cada um dos 12 tons, tocando dentro do app.'],
   ['1.1.0','Aba Jam: base de blues de 12 compassos gerada no tom da 2ª posição (bateria, baixo e guitarra), 8 choruses sincronizados do acompanhamento ao overblow, busca de bases no YouTube e vídeo favorito por tom.'],
   ['1.0.0','Primeira versão: mapa da gaita em 12 tons, qual gaita usar em cada posição, 12 lições, 8 riffs de blues e 5 músicas com tablatura gerada.']
@@ -1066,9 +1067,11 @@ show(location.hash?location.hash.slice(1):(S.view==='sobre'?'gaita':S.view));
 </script>
 
 <script>
-// iPhone, app na Tela de Início: a janela pode vir mais curta que a tela (falta a altura da barra
-// de status) e o que passa dela não é desenhado. O app fica dentro da janela; como a faixa que
-// sobra embaixo já separa os botões da barra do sistema, a margem inferior é dispensada.
+// iPhone, app na Tela de Início (defeito do iOS 26, bugs.webkit.org 301994): com a barra de status
+// translúcida, a janela vem mais curta que a tela e o que passa dela não é desenhado. Duas defesas:
+// 1. html com a altura da tela (min-height no app.html): o iOS cresce a janela até o fim.
+//    Confirmado num iPhone de 402x874 em 27/12/2026.
+// 2. se ela continuar curta, o app cabe nela e dispensa a margem inferior (classe .curta).
 (function () {
   var root = document.documentElement, probe = document.createElement('i');
   probe.style.cssText = 'position:fixed;visibility:hidden;width:0;height:0;padding-top:env(safe-area-inset-top,0px)';
