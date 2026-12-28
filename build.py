@@ -36,17 +36,20 @@ head = f"""<!doctype html>
 """
 tail = """
 <script>
-// iOS, app na tela inicial com barra de status translúcida: a janela informada é mais curta
-// que a tela (falta a barra de status). Estica o contêiner .app até a altura física.
+// iPhone, app na Tela de Início (defeito do iOS 26, bugs.webkit.org 301994): com a barra de status
+// translúcida, a janela vem mais curta que a tela e o que passa dela não é desenhado. Duas defesas:
+// 1. html com a altura da tela (min-height no app.html): o iOS cresce a janela até o fim.
+//    Confirmado num iPhone de 402x874 em 27/12/2026.
+// 2. se ela continuar curta, o app cabe nela e dispensa a margem inferior (classe .curta).
 (function () {
-  var app = document.querySelector('.app');
-  if (!app) return;
+  var root = document.documentElement, probe = document.createElement('i');
+  probe.style.cssText = 'position:fixed;visibility:hidden;width:0;height:0;padding-top:env(safe-area-inset-top,0px)';
+  document.body.appendChild(probe);
   function fit() {
-    var standalone = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
-    var portrait = !window.matchMedia || matchMedia('(orientation: portrait)').matches;
+    var portrait = matchMedia('(orientation: portrait)').matches;
     var sh = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
-    if (standalone && sh > window.innerHeight + 1) { app.style.bottom = 'auto'; app.style.height = sh + 'px'; }
-    else { app.style.bottom = ''; app.style.height = ''; }
+    var short = !!navigator.standalone && sh > window.innerHeight + 1 && parseFloat(getComputedStyle(probe).paddingTop) > 0;
+    root.classList.toggle('curta', short);
   }
   fit();
   window.addEventListener('resize', fit);
